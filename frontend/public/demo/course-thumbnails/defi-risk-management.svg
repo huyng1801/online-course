@@ -1,0 +1,43 @@
+<svg width="1200" height="675" viewBox="0 0 1200 675" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="675" rx="40" fill="#071A12"/>
+  <rect width="1200" height="675" rx="40" fill="url(#bg)"/>
+  <circle cx="240" cy="146" r="190" fill="url(#glowA)"/>
+  <circle cx="930" cy="548" r="224" fill="url(#glowB)"/>
+  <g opacity="0.86">
+    <path d="M262 472L410 356L538 398L708 258L858 310L986 184" stroke="#D9F99D" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M944 184H986V226" stroke="#D9F99D" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g fill="#F0FDF4" fill-opacity="0.96">
+    <circle cx="262" cy="472" r="18"/>
+    <circle cx="410" cy="356" r="18"/>
+    <circle cx="538" cy="398" r="18"/>
+    <circle cx="708" cy="258" r="18"/>
+    <circle cx="858" cy="310" r="18"/>
+    <circle cx="986" cy="184" r="18"/>
+  </g>
+  <g>
+    <rect x="140" y="196" width="230" height="172" rx="28" fill="#0F2A1E" fill-opacity="0.78" stroke="#86EFAC" stroke-width="10"/>
+    <rect x="192" y="252" width="38" height="72" rx="19" fill="#BBF7D0"/>
+    <rect x="250" y="226" width="38" height="98" rx="19" fill="#86EFAC"/>
+    <rect x="308" y="286" width="38" height="38" rx="19" fill="#4ADE80"/>
+  </g>
+  <g opacity="0.82">
+    <rect x="762" y="490" width="298" height="18" rx="9" fill="#D9F99D"/>
+    <rect x="824" y="528" width="236" height="12" rx="6" fill="#86EFAC"/>
+  </g>
+  <defs>
+    <linearGradient id="bg" x1="58" y1="50" x2="1114" y2="638" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#052E16"/>
+      <stop offset="0.42" stop-color="#166534"/>
+      <stop offset="1" stop-color="#0A1F16"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(240 146) rotate(90) scale(190)">
+      <stop stop-color="#34D399" stop-opacity="0.36"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(930 548) rotate(90) scale(224)">
+      <stop stop-color="#65A30D" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#65A30D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

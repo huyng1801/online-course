@@ -1,0 +1,398 @@
+// Prisma schema for Building Online Course Website System Using Blockchain Technology
+// Reflects domain rules described in the project README:
+// - User / Course / Lesson / Enrollment / Test / Question / Answer
+// - TestSubmission / Certificate / Payment / RefreshToken
+// - Lesson stores Cloudinary metadata only (videoPublicId, videoUrl, thumbnailUrl, durationSeconds, assetStatus)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  LEARNER
+  TEACHER
+  ADMIN
+}
+
+enum CourseStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseModerationActionSource {
+  TEACHER_SUBMIT
+  ADMIN_APPROVE
+  ADMIN_REJECT
+  ADMIN_ARCHIVE
+  AUTO_APPROVE
+  CONTENT_REVIEW_RESUBMIT
+}
+
+enum LessonAssetStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentType {
+  COURSE_PURCHASE
+  CERTIFICATE_NFT
+}
+
+enum CertificateTier {
+  STANDARD
+  PRO
+  EMPLOYER_VERIFY
+}
+
+enum CertificateStatus {
+  PENDING
+  ISSUED
+  FAILED
+}
+
+enum NotificationType {
+  PAYMENT_SUCCEEDED
+  COURSE_APPROVED
+  COURSE_REJECTED
+  COURSE_ARCHIVED
+  COURSE_SUBMITTED_FOR_REVIEW
+  COURSE_RESUBMITTED_FOR_REVIEW
+  CERTIFICATE_ISSUED
+  REVIEW_RECEIVED
+  INSTRUCTOR_VERIFIED
+  INSTRUCTOR_UNVERIFIED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  fullName      String
+  role          UserRole @default(LEARNER)
+  isActive      Boolean  @default(true)
+  isInstructorVerified      Boolean   @default(false)
+  autoApproveCourses        Boolean   @default(false)
+  instructorVerificationNote String?  @db.Text
+  instructorVerifiedAt      DateTime?
+  instructorVerifiedById    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  coursesTaught         Course[]              @relation("TeacherCourses")
+  enrollments           Enrollment[]
+  submissions           TestSubmission[]
+  certificates          Certificate[]
+  payments              Payment[]
+  refreshTokens         RefreshToken[]
+  reviews               CourseReview[]
+  wishlistItems         WishlistItem[]
+  notifications         Notification[]
+  verifiedTeachers      User[]               @relation("InstructorVerification")
+  instructorVerifiedBy  User?                @relation("InstructorVerification", fields: [instructorVerifiedById], references: [id], onDelete: SetNull)
+  moderationActorLogs   CourseModerationLog[] @relation("ModerationActorLogs")
+
+  @@index([role])
+  @@index([instructorVerifiedById])
+}
+
+model RefreshToken {
+  id          String   @id @default(cuid())
+  userId      String
+  tokenHash   String   @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Course {
+  id           String       @id @default(cuid())
+  title        String
+  slug         String       @unique
+  description  String       @db.Text
+  thumbnailUrl String?
+  price        Decimal      @default(0) @db.Decimal(10, 2)
+  status       CourseStatus @default(DRAFT)
+  teacherId    String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  teacher      User         @relation("TeacherCourses", fields: [teacherId], references: [id])
+  lessons      Lesson[]
+  enrollments  Enrollment[]
+  tests        Test[]
+  certificates Certificate[]
+  payments     Payment[]
+  reviews      CourseReview[]
+  wishlistItems WishlistItem[]
+  moderationLogs CourseModerationLog[]
+
+  @@index([teacherId])
+  @@index([status])
+}
+
+model Lesson {
+  id              String            @id @default(cuid())
+  courseId        String
+  title           String
+  description     String?           @db.Text
+  orderIndex      Int               @default(0)
+  // Cloudinary metadata. The platform never stores raw video bytes.
+  videoPublicId   String?           @unique
+  videoUrl        String?
+  thumbnailUrl    String?
+  durationSeconds Int?
+  format          String?
+  bytes           Int?
+  assetStatus     LessonAssetStatus @default(PENDING)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@index([courseId, orderIndex])
+}
+
+model Enrollment {
+  id        String           @id @default(cuid())
+  userId    String
+  courseId  String
+  status    EnrollmentStatus @default(ACTIVE)
+  progress  Int              @default(0)
+  enrolledAt DateTime        @default(now())
+  completedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model Test {
+  id          String   @id @default(cuid())
+  courseId    String
+  title       String
+  description String?  @db.Text
+  passingScore Int     @default(70)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course      Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  questions   Question[]
+  submissions TestSubmission[]
+
+  @@index([courseId])
+}
+
+model Question {
+  id         String   @id @default(cuid())
+  testId     String
+  content    String   @db.Text
+  orderIndex Int      @default(0)
+
+  test    Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  answers Answer[]
+
+  @@index([testId])
+}
+
+model Answer {
+  id         String  @id @default(cuid())
+  questionId String
+  content    String  @db.Text
+  isCorrect  Boolean @default(false)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+model TestSubmission {
+  id          String   @id @default(cuid())
+  testId      String
+  userId      String
+  // JSON map: { [questionId]: answerId }
+  answers     Json
+  score       Int
+  passed      Boolean
+  submittedAt DateTime @default(now())
+
+  test Test @relation(fields: [testId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([testId])
+}
+
+model Payment {
+  id                      String          @id @default(cuid())
+  userId                  String
+  courseId                String
+  amount                  Decimal         @db.Decimal(10, 2)
+  grossAmount             Decimal         @default(0) @db.Decimal(10, 2)
+  platformFeeAmount       Decimal         @default(0) @db.Decimal(10, 2)
+  instructorRevenueAmount Decimal         @default(0) @db.Decimal(10, 2)
+  currency                String          @default("VND")
+  status                  PaymentStatus   @default(PENDING)
+  paymentType             PaymentType     @default(COURSE_PURCHASE)
+  certificateTier         CertificateTier?
+  walletAddress           String?         @db.VarChar(42)
+  nftTokenId              String?
+  nftContractAddress      String?         @db.VarChar(42)
+  reference               String          @unique
+  paidAt                  DateTime?
+  createdAt               DateTime        @default(now())
+  updatedAt               DateTime        @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  certificate Certificate?
+
+  @@index([userId])
+  @@index([courseId])
+  @@index([status])
+  @@index([paymentType])
+  @@index([userId, courseId, paymentType])
+}
+
+model Certificate {
+  id                   String            @id @default(cuid())
+  userId               String
+  courseId             String
+  paymentId            String?           @unique
+  certificateCode      String            @unique
+  hash                 String            @unique
+  txHash               String?
+  status               CertificateStatus @default(PENDING)
+  tier                 CertificateTier?
+  walletAddress        String?           @db.VarChar(42)
+  tokenId              String?
+  metadataUri          String?
+  nftContractAddress   String?           @db.VarChar(42)
+  employerProofPayload Json?
+  employerProofSignature String?
+  issuedAt             DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+  @@index([hash])
+}
+
+model CourseReview {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  rating    Int
+  contentRating Int
+  instructorRating Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@index([rating])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model CourseModerationLog {
+  id           String                       @id @default(cuid())
+  courseId     String
+  actorUserId  String?
+  fromStatus   CourseStatus
+  toStatus     CourseStatus
+  actionSource CourseModerationActionSource
+  note         String?                      @db.Text
+  createdAt    DateTime                     @default(now())
+
+  course     Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  actorUser  User?  @relation("ModerationActorLogs", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([courseId])
+  @@index([actorUserId])
+  @@index([actionSource])
+  @@index([toStatus])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String           @db.Text
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+model CertificatePricingTier {
+  id        String          @id @default(cuid())
+  tier      CertificateTier @unique
+  label     String          @db.VarChar(160)
+  price     Decimal         @db.Decimal(10, 2)
+  currency  String          @default("VND") @db.VarChar(8)
+  features  Json
+  sortOrder Int             @default(0)
+  isActive  Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([isActive])
+  @@index([sortOrder])
+}

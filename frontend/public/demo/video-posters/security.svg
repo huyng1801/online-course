@@ -1,0 +1,18 @@
+<svg width="1280" height="720" viewBox="0 0 1280 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1280" height="720" fill="#140C22"/>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <circle cx="1016" cy="158" r="170" fill="url(#glow)"/>
+  <path d="M640 126L904 240V366C904 472 824 568 712 606L640 630L568 606C456 568 376 472 376 366V240L640 126Z" fill="#111827" fill-opacity="0.84" stroke="#FCD34D" stroke-width="14"/>
+  <path d="M640 226L790 292V374C790 442 738 503 668 530L640 541L612 530C542 503 490 442 490 374V292L640 226Z" fill="#F59E0B"/>
+  <path d="M640 314C606 314 578 342 578 376V420H702V376C702 342 674 314 640 314ZM618 376C618 364 628 354 640 354C652 354 662 364 662 376V420H618V376Z" fill="#FFF7ED"/>
+  <defs>
+    <linearGradient id="bg" x1="110" y1="52" x2="1188" y2="662" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E1B4B"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1016 158) rotate(90) scale(170)">
+      <stop stop-color="#F59E0B" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

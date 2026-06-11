@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+.env.local
+.env*.local
+
+# Build outputs
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Test & coverage artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Docs temp (keep PDF/DOCX/screenshots desktop if committed intentionally)
+docs/manual/rendered-guide/
+docs/manual/screenshots/mobile/
+
+# Blockchain compile cache (artifacts/ may be needed for deploy)
+blockchain/cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.log
+
+# Legacy duplicate PDF (regenerate via npm run e2e:docs:pdf)
+docs/manual/huong-dan-he-thong-online-course-blockchain-vi.pdf

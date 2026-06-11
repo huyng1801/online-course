@@ -1,0 +1,49 @@
+{
+  "name": "online-course-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test",
+    "e2e:headed": "playwright test --headed --project=chromium",
+    "e2e:ui": "playwright test --ui",
+    "e2e:install": "playwright install chromium",
+    "e2e:docs:build": "next build",
+    "e2e:docs:desktop": "set CAPTURE_DOCS=true&& playwright test --config playwright.docs.config.ts --project docs-desktop",
+    "e2e:docs:mobile": "set CAPTURE_DOCS=true&& playwright test --config playwright.docs.config.ts --project docs-mobile",
+    "e2e:docs:pdf": "python ../docs/manual/generate_guide_vi.py",
+    "e2e:docs": "npm --prefix ../backend run prisma:bootstrap && npm run e2e:docs:build && npm run e2e:docs:desktop && npm run e2e:docs:pdf",
+    "e2e:video-demo": "playwright test --config playwright.video-demo.config.ts --project video-demo"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^3.9.0",
+    "axios": "^1.16.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^3.6.0",
+    "ethers": "^6.13.1",
+    "next": "14.2.35",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-hook-form": "^7.52.1",
+    "react-hot-toast": "^2.4.1",
+    "tailwind-merge": "^2.4.0",
+    "zod": "^3.23.8",
+    "zustand": "^4.5.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^20.14.10",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.19",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "14.2.35",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.6",
+    "typescript": "^5.4.5"
+  }
+}
